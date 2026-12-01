@@ -2,9 +2,11 @@ package org.gusdb.fgputil.server;
 
 import static org.gusdb.fgputil.functional.Functions.getMapFromKeys;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import org.glassfish.grizzly.http.Cookie;
 import org.glassfish.grizzly.http.server.Request;
 import org.glassfish.grizzly.http.util.Header;
 import org.gusdb.fgputil.collection.ReadOnlyHashMap;
@@ -98,6 +100,17 @@ public class GrizzlyRequestData implements RequestData {
   @Override
   public String getHeader(String name) {
     return _request.getHeader(name);
+  }
+
+  @Override
+  public String getCookieValue(String name) {
+    Cookie[] cookies = _request.getCookies();
+    return cookies == null ? null :
+      Arrays.stream(cookies)
+        .filter(c -> name.equals(c.getName()))
+        .findAny()
+        .map(c -> c.getValue())
+        .orElse(null);
   }
 
   @Override

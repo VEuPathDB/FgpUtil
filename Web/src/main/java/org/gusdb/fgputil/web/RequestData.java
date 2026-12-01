@@ -94,6 +94,8 @@ public interface RequestData {
 
   String getHeader(String name);
 
+  String getCookieValue(String name);
+
   String getServerName();
 
   String getRemoteHost();

@@ -3,10 +3,12 @@ package org.gusdb.fgputil.web.servlet;
 import static org.gusdb.fgputil.functional.Functions.getMapFromKeys;
 import static org.gusdb.fgputil.iterator.IteratorUtil.toIterable;
 
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.gusdb.fgputil.collection.ReadOnlyHashMap;
@@ -101,6 +103,17 @@ public class HttpRequestData implements RequestData {
   @Override
   public String getHeader(String name) {
     return _request.getHeader(name);
+  }
+
+  @Override
+  public String getCookieValue(String name) {
+    Cookie[] cookies = _request.getCookies();
+    return cookies == null ? null :
+      Arrays.stream(cookies)
+        .filter(c -> name.equals(c.getName()))
+        .findAny()
+        .map(c -> c.getValue())
+        .orElse(null);
   }
 
   @Override
