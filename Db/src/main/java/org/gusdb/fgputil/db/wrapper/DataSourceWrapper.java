@@ -11,6 +11,7 @@ import org.gusdb.fgputil.db.leakmonitor.CloseableObjectType;
 import org.gusdb.fgputil.db.leakmonitor.UnclosedObjectMonitor;
 import org.gusdb.fgputil.db.leakmonitor.UnclosedObjectMonitor.UnclosedObjectMonitorMap;
 import org.gusdb.fgputil.db.pool.ConnectionPoolConfig;
+import org.gusdb.fgputil.db.pool.ConnectionAcquisitionException;
 import org.gusdb.fgputil.functional.FunctionalInterfaces.SupplierWithException;
 
 public class DataSourceWrapper extends AbstractDataSourceWrapper {
@@ -49,7 +50,7 @@ public class DataSourceWrapper extends AbstractDataSourceWrapper {
       new ConnectionWrapper(super.getConnection(username, password), _dbConfig, _unclosedObjectMonitorMap));
   }
 
-  private Connection checkExhaustedPool(SupplierWithException<Connection> connectionSupplier) throws SQLException {
+  private Connection checkExhaustedPool(SupplierWithException<Connection> connectionSupplier) {
     try {
       return connectionSupplier.get();
     }
@@ -63,12 +64,13 @@ public class DataSourceWrapper extends AbstractDataSourceWrapper {
             cause.getMessage().startsWith(IDLE_OBJECT_MESSAGE)) {
           // looks like connection pool is exhausted, causing a request failure
           LOG.warn("\n\nUnable to retrieve a database connection from the pool for " + _dbName +
-              " before timeout.  This application may be under heavy load or there may be a " +
-              "connection leak.  Dumping open connection information, followed by the " +
-              "exception which triggered this message.\n\n" + dumpUnclosedObjectInfo() + "\n\n", e);
+              " before timeout.  This application may be under heavy load, the database may be " +
+              "down, or there may be a connection leak.  Dumping open connection information, " +
+              "followed by the exception which triggered this message.\n\n" +
+              dumpUnclosedObjectInfo() + "\n\n", e);
         }
       }
-      throw e;
+      throw new ConnectionAcquisitionException(_dbName, _dbConfig.getMaxActive());
     }
     catch (RuntimeException e) {
       throw e;
