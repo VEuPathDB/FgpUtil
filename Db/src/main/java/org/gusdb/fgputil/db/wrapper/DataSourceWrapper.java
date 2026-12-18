@@ -70,7 +70,7 @@ public class DataSourceWrapper extends AbstractDataSourceWrapper {
               dumpUnclosedObjectInfo() + "\n\n", e);
         }
       }
-      throw new ConnectionAcquisitionException(_dbName, _dbConfig.getMaxActive());
+      throw new ConnectionAcquisitionException(_dbName, _dbConfig.getMaxActive(), e);
     }
     catch (RuntimeException e) {
       throw e;
