@@ -265,6 +265,19 @@ public class InMemoryCache<S,T> {
   }
 
   /**
+   * Removes all entries without changing the cache's capacity or trim settings.
+   */
+  protected void expireAllEntries() {
+    try {
+      _cacheLock.lock();
+      _cache.clear();
+    }
+    finally {
+      _cacheLock.unlock();
+    }
+  }
+
+  /**
    * Returns the number of entries in the cache
    * 
    * @return the number of entries in the cache
