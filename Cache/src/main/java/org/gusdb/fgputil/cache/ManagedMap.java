@@ -67,7 +67,7 @@ public class ManagedMap<S,T> extends InMemoryCache<S,T> implements Map<S,T> {
    */
   @SuppressWarnings("unchecked")
   @Override
-  public boolean containsKey(Object key) {
+  public synchronized boolean containsKey(Object key) {
     try {
       getValue((S)key, getNotFoundFactory());
       return true;
@@ -150,12 +150,11 @@ public class ManagedMap<S,T> extends InMemoryCache<S,T> implements Map<S,T> {
   }
 
   /**
-   * Unsupported due to InMemoryCache limitations
+   * Removes all entries from this map.
    */
   @Override
-  public void clear() {
-    // TODO: implement - no reason this can't be done relatively easily
-    throw new UnsupportedOperationException();
+  public synchronized void clear() {
+    expireAllEntries();
   }
 
   /**
